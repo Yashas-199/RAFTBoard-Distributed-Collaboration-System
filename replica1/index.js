@@ -18,8 +18,8 @@ const PORT = parseInt(process.env.REPLICA_PORT || "4001");
 const PEERS = (process.env.PEERS || "").split(",").filter(Boolean);
 
 const HEARTBEAT_INTERVAL_MS = 150;
-const ELECTION_TIMEOUT_MIN = 500;
-const ELECTION_TIMEOUT_MAX = 800;
+const ELECTION_TIMEOUT_MIN = 1500;
+const ELECTION_TIMEOUT_MAX = 3000;
 
 // ─── Node State ───────────────────────────────────────────────────────────────
 let state = "FOLLOWER";   // FOLLOWER | CANDIDATE | LEADER

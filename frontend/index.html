@@ -277,6 +277,7 @@ resize();
 window.addEventListener("resize", resize);
 
 // ── Drawing State ─────────────────────────────────────────────────────────────
+const clientId = Math.random().toString(36).substring(2, 9); // unique ID for this tab
 let isDrawing = false;
 let currentPath = [];
 let strokeColor = "#e8eaf0";
@@ -312,7 +313,7 @@ canvas.addEventListener("touchend", endStroke);
 function endStroke() {
   if (!isDrawing || currentPath.length < 2) { isDrawing = false; return; }
   isDrawing = false;
-  const stroke = { points: currentPath, color: strokeColor, size: strokeSize };
+  const stroke = { points: currentPath, color: strokeColor, size: strokeSize, clientId };
   sendStroke(stroke);
   currentPath = [];
 }
@@ -374,7 +375,10 @@ function connect() {
   ws.onmessage = (evt) => {
     const msg = JSON.parse(evt.data);
     if (msg.type === "stroke") {
-      drawPath(msg.stroke.points, msg.stroke.color, msg.stroke.size);
+      // If we sent this stroke, we already drew it on mousemove, avoid drawing it twice.
+      if (msg.stroke.clientId !== clientId) {
+        drawPath(msg.stroke.points, msg.stroke.color, msg.stroke.size);
+      }
       totalStrokes++;
       document.getElementById("stroke-count").textContent = totalStrokes;
     }
